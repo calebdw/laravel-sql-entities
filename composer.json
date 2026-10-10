@@ -43,6 +43,7 @@
     "illuminate/support": "^13.0"
   },
   "require-dev": {
+    "boundwize/structarmed": "^0.24.5",
     "calebdw/phpstan-laravel": "^1.0",
     "laravel/pint": "^1.16.2",
     "orchestra/testbench": "^11.0",
