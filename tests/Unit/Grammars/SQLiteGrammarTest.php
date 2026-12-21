@@ -26,6 +26,14 @@ describe('compiles create procedure', function () {
     })->throws('SQLite does not support stored procedures.');
 });
 
+it('throws when calling function', function () {
+    test()->grammar->compileFunctionCall(new AddFunction(), []);
+})->throws('SQLite does not support user-defined functions.');
+
+it('throws when calling procedure', function () {
+    test()->grammar->compileProcedureCall(new InsertLogProcedure(), []);
+})->throws('SQLite does not support stored procedures.');
+
 describe('compiles trigger create', function () {
     beforeEach(function () {
         test()->entity = new AccountAuditTrigger();

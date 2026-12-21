@@ -380,3 +380,19 @@ it('drops trigger', function () {
         DROP TRIGGER IF EXISTS account_audit_trigger ON accounts
         SQL);
 });
+
+it('compiles function call', function () {
+    $sql = test()->grammar->compileFunctionCall(new AddFunction(), [1, 'b' => 2]);
+
+    expect($sql)->toBe('add_function(?, b => ?)');
+});
+
+it('compiles procedure call', function () {
+    $sql = test()->grammar->compileProcedureCall(new InsertLogProcedure(), ['message' => 'hello']);
+
+    expect($sql)->toBe('CALL insert_log_procedure(message => ?)');
+});
+
+it('throws when calling with an invalid argument name', function () {
+    test()->grammar->compileFunctionCall(new AddFunction(), ['a => 1); --' => 1]);
+})->throws(InvalidArgumentException::class, 'Invalid argument name [a => 1); --].');

@@ -22,6 +22,23 @@ abstract class Grammar
     ) {
     }
 
+    /**
+     * Create the grammar for the connection's driver.
+     *
+     * @throws InvalidArgumentException
+     */
+    public static function for(Connection $connection): self
+    {
+        return match ($driver = $connection->getDriverName()) {
+            'mariadb' => new MariaDbGrammar($connection),
+            'mysql'   => new MySqlGrammar($connection),
+            'pgsql'   => new PostgresGrammar($connection),
+            'sqlite'  => new SQLiteGrammar($connection),
+            'sqlsrv'  => new SqlServerGrammar($connection),
+            default   => throw new InvalidArgumentException("Unsupported driver [{$driver}]."),
+        };
+    }
+
     /** Compile the SQL statement to create the entity. */
     public function compileCreate(SqlEntity $entity): string
     {
@@ -62,6 +79,36 @@ abstract class Grammar
     public function compileRefreshData(MaterializedView $entity, ?bool $concurrent = null): string
     {
         throw new RuntimeException('Driver does not support materialized views.');
+    }
+
+    /**
+     * Compile the expression that calls the function.
+     *
+     * @param array<array-key, mixed> $arguments
+     */
+    public function compileFunctionCall(Function_ $entity, array $arguments): string
+    {
+        return "{$entity->name()}({$this->compileArguments($arguments)})";
+    }
+
+    /**
+     * Compile the expression that selects from the rows the function returns.
+     *
+     * @param array<array-key, mixed> $arguments
+     */
+    public function compileFunctionQuery(Function_ $entity, array $arguments): string
+    {
+        return $this->compileFunctionCall($entity, $arguments);
+    }
+
+    /**
+     * Compile the SQL statement to call the procedure.
+     *
+     * @param array<array-key, mixed> $arguments
+     */
+    public function compileProcedureCall(Procedure $entity, array $arguments): string
+    {
+        return "CALL {$entity->name()}({$this->compileArguments($arguments)})";
     }
 
     /** Determine if the grammar supports the entity. */
@@ -130,6 +177,35 @@ abstract class Grammar
         }
 
         return '(' . implode(', ', $values) . ')';
+    }
+
+    /**
+     * Compile the argument placeholders of a function or procedure call.
+     *
+     * @param array<array-key, mixed> $arguments
+     */
+    protected function compileArguments(array $arguments): string
+    {
+        $placeholders = [];
+
+        foreach (array_keys($arguments) as $name) {
+            $placeholders[] = is_string($name) ? $this->compileNamedArgument($name) : '?';
+        }
+
+        return implode(', ', $placeholders);
+    }
+
+    protected function compileNamedArgument(string $name): string
+    {
+        throw new RuntimeException('Driver does not support named arguments.');
+    }
+
+    /** @throws InvalidArgumentException */
+    protected function ensureValidArgumentName(string $name): void
+    {
+        if (preg_match('/^[a-z_][a-z0-9_$]*$/i', $name) !== 1) {
+            throw new InvalidArgumentException("Invalid argument name [{$name}].");
+        }
     }
 
     protected function compileCheckOption(string|true|null $option): string

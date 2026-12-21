@@ -189,3 +189,13 @@ describe('compiles view create', function () {
         'true'     => [true, 'WITH CHECK OPTION'],
     ]);
 });
+
+it('compiles function call', function () {
+    $sql = test()->grammar->compileFunctionCall(new AddFunction(), [1, 2]);
+
+    expect($sql)->toBe('add_function(?, ?)');
+});
+
+it('throws when querying a function', function () {
+    test()->grammar->compileFunctionQuery(new AddFunction(), [1, 2]);
+})->throws(RuntimeException::class, 'MariaDB does not support table-valued functions.');

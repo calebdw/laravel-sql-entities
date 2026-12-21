@@ -9,9 +9,43 @@ use CalebDW\SqlEntities\Procedure;
 use CalebDW\SqlEntities\Trigger;
 use CalebDW\SqlEntities\View;
 use Override;
+use RuntimeException;
 
 class SqlServerGrammar extends Grammar
 {
+    /** Scalar functions must be schema-qualified, so unqualified names use the `dbo` schema. */
+    #[Override]
+    public function compileFunctionCall(Function_ $entity, array $arguments): string
+    {
+        foreach (array_keys($arguments) as $name) {
+            if (is_string($name)) {
+                throw new RuntimeException('SQL Server does not support named arguments for functions.');
+            }
+        }
+
+        $name = $entity->name();
+
+        if (! str_contains($name, '.')) {
+            $name = "dbo.{$name}";
+        }
+
+        return "{$name}({$this->compileArguments($arguments)})";
+    }
+
+    #[Override]
+    public function compileProcedureCall(Procedure $entity, array $arguments): string
+    {
+        return rtrim("EXEC {$entity->name()} {$this->compileArguments($arguments)}");
+    }
+
+    #[Override]
+    protected function compileNamedArgument(string $name): string
+    {
+        $this->ensureValidArgumentName($name);
+
+        return "@{$name} = ?";
+    }
+
     #[Override]
     protected function compileFunctionCreate(Function_ $entity): string
     {

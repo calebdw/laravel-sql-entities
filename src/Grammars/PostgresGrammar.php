@@ -112,6 +112,14 @@ class PostgresGrammar extends Grammar
     }
 
     #[Override]
+    protected function compileNamedArgument(string $name): string
+    {
+        $this->ensureValidArgumentName($name);
+
+        return "{$name} => ?";
+    }
+
+    #[Override]
     protected function compileTriggerCreate(Trigger $entity): string
     {
         $constraint      = $entity->constraint() ? 'CONSTRAINT' : '';

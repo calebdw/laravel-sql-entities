@@ -11,6 +11,9 @@ use CalebDW\SqlEntities\Attributes\Loadable;
 use CalebDW\SqlEntities\Attributes\Returns;
 use CalebDW\SqlEntities\Concerns\DefaultSqlEntityBehaviour;
 use CalebDW\SqlEntities\Contracts\SqlEntity;
+use CalebDW\SqlEntities\Grammars\Grammar;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 abstract class Function_ implements SqlEntity
 {
@@ -67,5 +70,27 @@ abstract class Function_ implements SqlEntity
     public function returns(): string
     {
         return $this->stringAttribute(Returns::class, 'returns');
+    }
+
+    /** Start a query against the rows returned by the function. */
+    public static function query(mixed ...$arguments): Builder
+    {
+        $instance   = app(static::class);
+        $connection = DB::connection($instance->connectionName());
+        $function   = Grammar::for($connection)->compileFunctionQuery($instance, $arguments);
+
+        return $connection->query()
+            /** @phpstan-ignore argument.type (the entity name is trusted, the arguments are bound) */
+            ->fromRaw($function, array_values($arguments));
+    }
+
+    /** Call the function on the write connection and return the value it returns. */
+    public static function call(mixed ...$arguments): mixed
+    {
+        $instance   = app(static::class);
+        $connection = DB::connection($instance->connectionName());
+        $function   = Grammar::for($connection)->compileFunctionCall($instance, $arguments);
+
+        return $connection->scalar("SELECT {$function}", array_values($arguments), useReadPdo: false);
     }
 }

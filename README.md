@@ -521,6 +521,41 @@ class Add extends Function_
 }
 ```
 
+You can call a function with the `call()` method, which runs on the write connection and returns the single value the function returns:
+
+```php
+<?php
+
+Add::call(1, 2); // 3
+```
+
+For functions that return a set of rows (e.g. `RETURNS TABLE(...)` or `RETURNS SETOF ...`),
+use the `query()` method to start a query against the rows:
+
+```php
+<?php
+
+AuthorizedItemsForUser::query($user->id)
+    ->where('can_view', true)
+    ->pluck('can_edit', 'work_item_id');
+```
+
+The arguments are bound to the call (`SELECT add(?, ?)` and `SELECT * FROM authorized_items_for_user(?)`).
+On PostgreSQL, you can also use named arguments for functions with named parameters,
+which are passed in named notation (`add(a => ?, b => ?)`):
+
+```php
+<?php
+
+Add::call(b: 2, a: 1);
+```
+
+> [!NOTE]
+> The entity is resolved from the container, so its constructor may only depend on resolvable services.
+> SQLite does not support functions, and calling one throws a `RuntimeException`.
+> Set-returning functions are supported by PostgreSQL and SQL Server; MySQL and MariaDB have none, so `query()` throws a `RuntimeException` there.
+> SQL Server requires scalar functions to be schema-qualified, so an unqualified name is called in the `dbo` schema (`SELECT dbo.add(?, ?)`).
+
 #### 📤 Procedure
 
 The `Procedure` class is used to create stored procedures in the database.
@@ -552,9 +587,22 @@ class InsertLogProcedure extends Procedure
 }
 ```
 
+You can call a procedure with the `call()` method, which returns the rows the procedure returns (e.g. its `INOUT` parameters on PostgreSQL):
+
+```php
+<?php
+
+InsertLogProcedure::call('Order shipped');
+// PostgreSQL and SQL Server also support named arguments
+InsertLogProcedure::call(message: 'Order shipped');
+```
+
+The procedure is called with `CALL insert_log_procedure(?)`, or `EXEC insert_log_procedure ?` on SQL Server, on the write connection.
+Named arguments are passed as `message => ?` on PostgreSQL and `@message = ?` on SQL Server.
+
 > [!NOTE]
 > SQLite does not support stored procedures. The grammar will skip procedure
-> entities on SQLite connections.
+> entities on SQLite connections, and calling one throws a `RuntimeException`.
 
 #### ⚡ Trigger
 

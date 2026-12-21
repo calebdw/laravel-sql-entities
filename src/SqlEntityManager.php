@@ -7,11 +7,6 @@ namespace CalebDW\SqlEntities;
 use CalebDW\SqlEntities\Contracts\RequiresExplicitDrop;
 use CalebDW\SqlEntities\Contracts\SqlEntity;
 use CalebDW\SqlEntities\Grammars\Grammar;
-use CalebDW\SqlEntities\Grammars\MariaDbGrammar;
-use CalebDW\SqlEntities\Grammars\MySqlGrammar;
-use CalebDW\SqlEntities\Grammars\PostgresGrammar;
-use CalebDW\SqlEntities\Grammars\SQLiteGrammar;
-use CalebDW\SqlEntities\Grammars\SqlServerGrammar;
 use CalebDW\SqlEntities\Support\TopologicalSorter;
 use Closure;
 use Illuminate\Database\Connection;
@@ -20,7 +15,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\ItemNotFoundException;
-use InvalidArgumentException;
 
 /**
  * @phpstan-type TEntities Collection<class-string<SqlEntity>&literal-string, SqlEntity>
@@ -36,13 +30,6 @@ class SqlEntityManager
      * @var array<string, Connection>
      */
     protected array $connections = [];
-
-    /**
-     * The active grammar instances.
-     *
-     * @var array<string, Grammar>
-     */
-    protected array $grammars = [];
 
     /**
      * The states of the entities.
@@ -111,7 +98,7 @@ class SqlEntityManager
             $this->create($dependency);
         }
 
-        $grammar = $this->grammar($connection);
+        $grammar = Grammar::for($connection);
 
         if (! $grammar->supportsEntity($entity)) {
             logger()->warning(
@@ -152,7 +139,7 @@ class SqlEntityManager
             return;
         }
 
-        $grammar = $this->grammar($connection);
+        $grammar = Grammar::for($connection);
 
         if (! $grammar->supportsEntity($entity)) {
             logger()->warning(
@@ -249,7 +236,7 @@ class SqlEntityManager
             ->filter(fn ($entity) => $entity instanceof MaterializedView)
             ->each(function ($entity) use ($concurrent) {
                 $connection = $this->connection($entity->connectionName());
-                $grammar    = $this->grammar($connection);
+                $grammar    = Grammar::for($connection);
 
                 if (! $grammar->supportsEntity($entity)) {
                     return;
@@ -310,7 +297,6 @@ class SqlEntityManager
     public function flush(): void
     {
         $this->connections = [];
-        $this->grammars    = [];
         $this->states      = [];
     }
 
@@ -361,24 +347,5 @@ class SqlEntityManager
         $name ??= $this->db->getDefaultConnection();
 
         return $this->connections[$name] ??= $this->db->connection($name);
-    }
-
-    protected function grammar(Connection $connection): Grammar
-    {
-        $driver = $connection->getDriverName();
-
-        return $this->grammars[$driver] ??= $this->createGrammar($driver, $connection);
-    }
-
-    protected function createGrammar(string $driver, Connection $connection): Grammar
-    {
-        return match ($driver) {
-            'mariadb' => new MariaDbGrammar($connection),
-            'mysql'   => new MySqlGrammar($connection),
-            'pgsql'   => new PostgresGrammar($connection),
-            'sqlite'  => new SQLiteGrammar($connection),
-            'sqlsrv'  => new SqlServerGrammar($connection),
-            default   => throw new InvalidArgumentException("Unsupported driver [{$driver}]."),
-        };
     }
 }

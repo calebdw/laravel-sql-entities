@@ -6,6 +6,11 @@ use CalebDW\SqlEntities\Concerns\DefaultSqlEntityBehaviour;
 use CalebDW\SqlEntities\Contracts\SqlEntity;
 use CalebDW\SqlEntities\Function_;
 use CalebDW\SqlEntities\Grammars\Grammar;
+use CalebDW\SqlEntities\Grammars\MariaDbGrammar;
+use CalebDW\SqlEntities\Grammars\MySqlGrammar;
+use CalebDW\SqlEntities\Grammars\PostgresGrammar;
+use CalebDW\SqlEntities\Grammars\SQLiteGrammar;
+use CalebDW\SqlEntities\Grammars\SqlServerGrammar;
 use CalebDW\SqlEntities\Procedure;
 use CalebDW\SqlEntities\Trigger;
 use CalebDW\SqlEntities\View;
@@ -22,6 +27,26 @@ beforeEach(function () {
 
     test()->grammar = new TestGrammar($connection);
 });
+
+it('creates the grammar for the connection', function (string $driver, string $grammar) {
+    $connection = Mockery::mock(Connection::class);
+    $connection->shouldReceive('getDriverName')->andReturn($driver);
+
+    expect(Grammar::for($connection))->toBeInstanceOf($grammar);
+})->with([
+    'mariadb' => ['mariadb', MariaDbGrammar::class],
+    'mysql'   => ['mysql', MySqlGrammar::class],
+    'pgsql'   => ['pgsql', PostgresGrammar::class],
+    'sqlite'  => ['sqlite', SQLiteGrammar::class],
+    'sqlsrv'  => ['sqlsrv', SqlServerGrammar::class],
+]);
+
+it('throws when creating the grammar for an unsupported driver', function () {
+    $connection = Mockery::mock(Connection::class);
+    $connection->shouldReceive('getDriverName')->andReturn('unknown');
+
+    Grammar::for($connection);
+})->throws(InvalidArgumentException::class, 'Unsupported driver [unknown].');
 
 it('throws exception when creating unknown entity', function () {
     $entity = new UnknownSqlEntity();
@@ -82,6 +107,28 @@ it('compiles view drop', function () {
         DROP VIEW IF EXISTS user_view
         SQL);
 });
+
+it('compiles function call', function (array $arguments, string $expected) {
+    $sql = test()->grammar->compileFunctionCall(new AddFunction(), $arguments);
+
+    expect($sql)->toBe($expected);
+})->with([
+    'no arguments'  => [[], 'add_function()'],
+    'two arguments' => [[1, 2], 'add_function(?, ?)'],
+]);
+
+it('compiles procedure call', function (array $arguments, string $expected) {
+    $sql = test()->grammar->compileProcedureCall(new InsertLogProcedure(), $arguments);
+
+    expect($sql)->toBe($expected);
+})->with([
+    'no arguments' => [[], 'CALL insert_log_procedure()'],
+    'one argument' => [['hello'], 'CALL insert_log_procedure(?)'],
+]);
+
+it('throws when calling with named arguments', function () {
+    test()->grammar->compileFunctionCall(new AddFunction(), ['a' => 1]);
+})->throws(RuntimeException::class, 'Driver does not support named arguments.');
 
 class TestGrammar extends Grammar
 {

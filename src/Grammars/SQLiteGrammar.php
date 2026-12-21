@@ -26,6 +26,18 @@ class SQLiteGrammar extends Grammar
     }
 
     #[Override]
+    public function compileFunctionCall(Function_ $entity, array $arguments): string
+    {
+        throw new RuntimeException('SQLite does not support user-defined functions.');
+    }
+
+    #[Override]
+    public function compileProcedureCall(Procedure $entity, array $arguments): string
+    {
+        throw new RuntimeException('SQLite does not support stored procedures.');
+    }
+
+    #[Override]
     protected function compileFunctionCreate(Function_ $entity): string
     {
         throw new RuntimeException('SQLite does not support user-defined functions.');

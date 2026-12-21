@@ -9,9 +9,16 @@ use CalebDW\SqlEntities\Procedure;
 use CalebDW\SqlEntities\Trigger;
 use CalebDW\SqlEntities\View;
 use Override;
+use RuntimeException;
 
 class MySqlGrammar extends Grammar
 {
+    #[Override]
+    public function compileFunctionQuery(Function_ $entity, array $arguments): string
+    {
+        throw new RuntimeException('MySQL does not support table-valued functions.');
+    }
+
     #[Override]
     protected function compileFunctionCreate(Function_ $entity): string
     {

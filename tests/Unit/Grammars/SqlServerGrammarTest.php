@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CalebDW\SqlEntities\Attributes\Name;
 use CalebDW\SqlEntities\Grammars\SqlServerGrammar;
 use Illuminate\Database\Connection;
 use Workbench\Database\Entities\functions\AddFunction;
@@ -189,3 +190,37 @@ describe('compiles create view', function () {
         'true' => [true, 'WITH CHECK OPTION'],
     ]);
 });
+
+it('compiles procedure call', function (array $arguments, string $expected) {
+    $sql = test()->grammar->compileProcedureCall(new InsertLogProcedure(), $arguments);
+
+    expect($sql)->toBe($expected);
+})->with([
+    'no arguments'    => [[], 'EXEC insert_log_procedure'],
+    'two arguments'   => [['hello', 'world'], 'EXEC insert_log_procedure ?, ?'],
+    'named arguments' => [['hello', 'level' => 'info'], 'EXEC insert_log_procedure ?, @level = ?'],
+]);
+
+it('qualifies the function call with the dbo schema', function () {
+    $sql = test()->grammar->compileFunctionCall(new AddFunction(), [1, 2]);
+
+    expect($sql)->toBe('dbo.add_function(?, ?)');
+});
+
+it('keeps the schema of a qualified function call', function () {
+    $entity = new #[Name('reporting.add_function')] class () extends AddFunction
+    {
+    };
+
+    $sql = test()->grammar->compileFunctionCall($entity, [1, 2]);
+
+    expect($sql)->toBe('reporting.add_function(?, ?)');
+});
+
+it('throws when calling a function with named arguments', function () {
+    test()->grammar->compileFunctionCall(new AddFunction(), ['a' => 1]);
+})->throws(RuntimeException::class, 'SQL Server does not support named arguments for functions.');
+
+it('throws when calling with an invalid argument name', function () {
+    test()->grammar->compileProcedureCall(new InsertLogProcedure(), ['a = 1; --' => 1]);
+})->throws(InvalidArgumentException::class, 'Invalid argument name [a = 1; --].');
