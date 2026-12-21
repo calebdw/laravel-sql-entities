@@ -79,11 +79,3 @@ These classes are now `final` and can no longer be extended:
 To change a command's behaviour, register your own command that calls
 `SqlEntityManager`. To group attributes, put them on a trait or a parent
 entity class, since attributes are read from both.
-
-<!--
-TODO before release: add a section for each proposal adopted for 2.0, e.g.
-- property-based configuration deprecated or removed in favour of attributes
-- manager parameter renames (e.g. refreshMaterializedData `$entities` → `$types`)
-- `SqlEntityManager::$entities` no longer writable
-- entity discovery paths
--->
