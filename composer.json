@@ -37,15 +37,15 @@
   },
   "require": {
     "php": "^8.4",
-    "illuminate/console": "^12.0 || ^13.0",
-    "illuminate/contracts": "^12.0 || ^13.0",
-    "illuminate/database": "^12.0 || ^13.0",
-    "illuminate/support": "^12.0 || ^13.0"
+    "illuminate/console": "^13.0",
+    "illuminate/contracts": "^13.0",
+    "illuminate/database": "^13.0",
+    "illuminate/support": "^13.0"
   },
   "require-dev": {
     "calebdw/phpstan-laravel": "^1.0",
     "laravel/pint": "^1.16.2",
-    "orchestra/testbench": "^10.0 || ^11.0",
+    "orchestra/testbench": "^11.0",
     "pestphp/pest": "^4.0 || ^5.0"
   },
   "extra": {
