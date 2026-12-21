@@ -46,6 +46,8 @@ First pull in the package using Composer:
 composer require calebdw/laravel-sql-entities
 ```
 
+The package requires PHP 8.4 and Laravel 13. Upgrading from 1.x? See the [upgrade guide](UPGRADE.md).
+
 Optionally, publish the configuration file:
 
 ```bash
