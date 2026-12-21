@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Constraint
+final readonly class Constraint
 {
     public function __construct(
         public bool $constraint = true,

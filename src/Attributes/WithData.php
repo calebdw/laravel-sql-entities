@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class WithData
+final readonly class WithData
 {
     public function __construct(
         public bool $withData = true,

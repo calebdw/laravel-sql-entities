@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Timing
+final readonly class Timing
 {
     public function __construct(
         public string $timing,

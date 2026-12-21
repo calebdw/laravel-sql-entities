@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Loadable
+final readonly class Loadable
 {
     public function __construct(
         public bool $loadable = true,

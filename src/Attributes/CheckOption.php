@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class CheckOption
+final readonly class CheckOption
 {
     public function __construct(
         /** @var 'cascaded'|'local'|true */

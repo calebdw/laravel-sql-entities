@@ -8,7 +8,7 @@ use Attribute;
 use UnitEnum;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Connection
+final readonly class Connection
 {
     public function __construct(
         public UnitEnum|string $name,

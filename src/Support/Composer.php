@@ -9,14 +9,14 @@ use Illuminate\Support\Composer as IlluminateComposer;
 use Illuminate\Support\Str;
 
 /** @internal */
-class Composer extends IlluminateComposer
+final class Composer extends IlluminateComposer
 {
     /**
      * The PSR-4 namespaces.
      *
      * @var array<string, string> Keys are namespaces, values are directories.
      */
-    protected array $namespaces;
+    private array $namespaces;
 
     /**
      * Get the current Composer config.

@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Concurrent
+final readonly class Concurrent
 {
     public function __construct(
         public bool $concurrent = true,

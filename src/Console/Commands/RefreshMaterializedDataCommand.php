@@ -10,7 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
 #[AsCommand('sql-entities:refresh-materialized-data', 'Refresh data for materialized views.')]
-class RefreshMaterializedDataCommand extends BaseCommand
+final class RefreshMaterializedDataCommand extends BaseCommand
 {
     public function __invoke(SqlEntityManager $manager): int
     {

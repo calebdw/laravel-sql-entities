@@ -10,12 +10,12 @@ use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Database\Events\NoPendingMigrations;
 
-class SyncSqlEntities
+final readonly class SyncSqlEntities
 {
     public function __construct(
-        protected SqlEntityManager $manager,
+        private SqlEntityManager $manager,
         #[Config('sql-entities.drop_on_migrate')]
-        protected bool $dropOnMigrate,
+        private bool $dropOnMigrate,
     ) {
     }
 

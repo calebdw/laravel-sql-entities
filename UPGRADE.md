@@ -65,12 +65,25 @@ which picks it from the connection's driver.
 If you extended the manager to add or replace a driver's grammar, that hook
 is gone.
 
+### Final classes
+
+These classes are now `final` and can no longer be extended:
+
+- the console commands (`CreateCommand`, `DropCommand`, `RefreshCommand`,
+  `RefreshMaterializedDataCommand`)
+- the attribute classes in `CalebDW\SqlEntities\Attributes`, which are also
+  `readonly`, so their properties can't be changed after construction
+- `Listeners\SyncSqlEntities`, which is also `readonly`
+- `Support\Composer` (internal)
+
+To change a command's behaviour, register your own command that calls
+`SqlEntityManager`. To group attributes, put them on a trait or a parent
+entity class, since attributes are read from both.
+
 <!--
 TODO before release: add a section for each proposal adopted for 2.0, e.g.
 - property-based configuration deprecated or removed in favour of attributes
 - manager parameter renames (e.g. refreshMaterializedData `$entities` → `$types`)
 - `SqlEntityManager::$entities` no longer writable
-- classes made final (grammars, commands, listener, attributes)
-- `SqlEntity::definition()` accepting Eloquent builders
 - entity discovery paths
 -->

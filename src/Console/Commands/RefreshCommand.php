@@ -10,7 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
 #[AsCommand('sql-entities:refresh', 'Refresh SQL entities.')]
-class RefreshCommand extends BaseCommand
+final class RefreshCommand extends BaseCommand
 {
     public function __invoke(SqlEntityManager $manager): int
     {

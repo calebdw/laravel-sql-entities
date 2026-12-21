@@ -10,7 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
 #[AsCommand('sql-entities:drop', 'Drop SQL entities.')]
-class DropCommand extends BaseCommand
+final class DropCommand extends BaseCommand
 {
     public function __invoke(SqlEntityManager $manager): int
     {

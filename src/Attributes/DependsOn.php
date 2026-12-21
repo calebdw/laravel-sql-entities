@@ -8,7 +8,7 @@ use Attribute;
 use CalebDW\SqlEntities\Contracts\SqlEntity;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class DependsOn
+final readonly class DependsOn
 {
     public function __construct(
         /** @var class-string<SqlEntity>|list<class-string<SqlEntity>> */

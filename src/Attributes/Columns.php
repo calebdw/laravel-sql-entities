@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Columns
+final readonly class Columns
 {
     public function __construct(
         /** @var list<string>|string */

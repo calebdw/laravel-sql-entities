@@ -7,7 +7,7 @@ namespace CalebDW\SqlEntities\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-class Recursive
+final readonly class Recursive
 {
     public function __construct(
         public bool $recursive = true,

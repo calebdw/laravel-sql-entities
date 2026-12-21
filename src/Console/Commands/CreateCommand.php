@@ -8,7 +8,7 @@ use CalebDW\SqlEntities\SqlEntityManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 #[AsCommand('sql-entities:create', 'Create SQL entities.')]
-class CreateCommand extends BaseCommand
+final class CreateCommand extends BaseCommand
 {
     public function __invoke(SqlEntityManager $manager): int
     {
