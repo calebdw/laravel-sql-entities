@@ -14,17 +14,13 @@ class RefreshMaterializedDataCommand extends BaseCommand
 {
     public function __invoke(SqlEntityManager $manager): int
     {
-        $concurrent = match (true) {
-            $this->option('concurrent')    => true,
-            $this->option('no-concurrent') => false,
-            default                        => null,
-        };
+        $concurrent = $this->option('concurrent');
 
         $manager->refreshMaterializedData(
             /** @phpstan-ignore argument.type */
             entities: $this->argument('entities'),
             connections: $this->option('connection'),
-            concurrent: $concurrent,
+            concurrent: is_bool($concurrent) ? $concurrent : null,
         );
 
         return self::SUCCESS;
@@ -35,8 +31,7 @@ class RefreshMaterializedDataCommand extends BaseCommand
     {
         return [
             ...parent::getOptions(),
-            new InputOption('concurrent', null, InputOption::VALUE_NONE, 'Force concurrent refresh (requires a unique index).'),
-            new InputOption('no-concurrent', null, InputOption::VALUE_NONE, 'Force non-concurrent refresh.'),
+            new InputOption('concurrent', null, InputOption::VALUE_NEGATABLE, 'Force a concurrent refresh (requires a unique index), or a non-concurrent one with --no-concurrent.'),
         ];
     }
 }
