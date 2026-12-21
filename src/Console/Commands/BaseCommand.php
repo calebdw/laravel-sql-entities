@@ -15,7 +15,7 @@ abstract class BaseCommand extends Command
     protected function getArguments(): array
     {
         return [
-            new InputArgument('entities', InputArgument::OPTIONAL | InputArgument::IS_ARRAY, 'The entities to create.', null),
+            new InputArgument('entities', InputArgument::OPTIONAL | InputArgument::IS_ARRAY, 'The entities to process (all when omitted).', null),
         ];
     }
 
