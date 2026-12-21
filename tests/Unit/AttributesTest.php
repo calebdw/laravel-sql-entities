@@ -38,20 +38,20 @@ describe('shared attributes', function () {
             }
         };
 
-        expect($entity->name())->toBe('other_schema.recent_orders')
-            ->and($entity->connectionName())->toBe('reporting');
+        expect($entity->name())->toBe('other_schema.recent_orders');
+        expect($entity->connectionName())->toBe('reporting');
     });
 
     it('defaults the name from the class', function () {
-        expect((new AttributeNamedView())->name())->toBe('attribute_named_view')
-            ->and((new AttributeNamedView())->connectionName())->toBeNull();
+        expect((new AttributeNamedView())->name())->toBe('attribute_named_view');
+        expect((new AttributeNamedView())->connectionName())->toBeNull();
     });
 
     it('uses the attribute while a protected property is at its default', function () {
         $entity = new PropertyOverridesAttributeView();
 
-        expect($entity->name())->toBe('from_attribute')
-            ->and($entity->connectionName())->toBe('attribute');
+        expect($entity->name())->toBe('from_attribute');
+        expect($entity->connectionName())->toBe('attribute');
     });
 
     it('does not let a null property clear an inherited attribute', function () {
@@ -59,8 +59,8 @@ describe('shared attributes', function () {
     });
 
     it('uses the nearest attribute', function () {
-        expect((new ChildConnectionView())->connectionName())->toBe('child')
-            ->and((new InheritedConnectionView())->connectionName())->toBe('parent');
+        expect((new ChildConnectionView())->connectionName())->toBe('child');
+        expect((new InheritedConnectionView())->connectionName())->toBe('parent');
     });
 
     it('lets a runtime value override an attribute', function () {
@@ -76,11 +76,11 @@ describe('shared attributes', function () {
     it('reads list characteristics and dependencies', function () {
         $entity = new DependentView();
 
-        expect($entity->characteristics())->toBe(['WITH SCHEMABINDING', 'SECURITY INVOKER'])
-            ->and($entity->dependencies())->toBe([
-                AttributeNamedView::class,
-                PropertyOverridesAttributeView::class,
-            ]);
+        expect($entity->characteristics())->toBe(['WITH SCHEMABINDING', 'SECURITY INVOKER']);
+        expect($entity->dependencies())->toBe([
+            AttributeNamedView::class,
+            PropertyOverridesAttributeView::class,
+        ]);
     });
 
     it('does not merge a child list attribute with its parent', function () {
@@ -88,8 +88,8 @@ describe('shared attributes', function () {
     });
 
     it('reads attributes from a trait', function () {
-        expect((new TraitConfiguredView())->connectionName())->toBe('trait')
-            ->and((new TraitConfiguredView())->dependencies())->toBe([AttributeNamedView::class]);
+        expect((new TraitConfiguredView())->connectionName())->toBe('trait');
+        expect((new TraitConfiguredView())->dependencies())->toBe([AttributeNamedView::class]);
     });
 });
 
@@ -103,9 +103,9 @@ describe('view attributes', function () {
             }
         };
 
-        expect($entity->columns())->toBe(['id', 'name'])
-            ->and($entity->checkOption())->toBe('cascaded')
-            ->and($entity->isRecursive())->toBeTrue();
+        expect($entity->columns())->toBe(['id', 'name']);
+        expect($entity->checkOption())->toBe('cascaded');
+        expect($entity->isRecursive())->toBeTrue();
     });
 
     it('treats a bare check option as true', function () {
@@ -142,9 +142,9 @@ describe('materialized view attributes', function () {
             }
         };
 
-        expect($entity->columns())->toBe(['id'])
-            ->and($entity->withData())->toBeFalse()
-            ->and($entity->isConcurrent())->toBeTrue();
+        expect($entity->columns())->toBe(['id']);
+        expect($entity->withData())->toBeFalse();
+        expect($entity->isConcurrent())->toBeTrue();
     });
 });
 
@@ -158,11 +158,11 @@ describe('function and procedure attributes', function () {
             }
         };
 
-        expect($entity->aggregate())->toBeTrue()
-            ->and($entity->arguments())->toBe(['integer', 'integer'])
-            ->and($entity->language())->toBe('c')
-            ->and($entity->loadable())->toBeTrue()
-            ->and($entity->returns())->toBe('integer');
+        expect($entity->aggregate())->toBeTrue();
+        expect($entity->arguments())->toBe(['integer', 'integer']);
+        expect($entity->language())->toBe('c');
+        expect($entity->loadable())->toBeTrue();
+        expect($entity->returns())->toBe('integer');
     });
 
     it('reads procedure configuration', function () {
@@ -174,8 +174,8 @@ describe('function and procedure attributes', function () {
             }
         };
 
-        expect($entity->arguments())->toBe(['message text'])
-            ->and($entity->language())->toBe('plpgsql');
+        expect($entity->arguments())->toBe(['message text']);
+        expect($entity->language())->toBe('plpgsql');
     });
 
     it('throws when a required function property is missing', function () {
@@ -201,15 +201,15 @@ describe('trigger attributes', function () {
             }
         };
 
-        expect($entity->constraint())->toBeTrue()
-            ->and($entity->events())->toBe(['INSERT', 'UPDATE'])
-            ->and($entity->table())->toBe('accounts')
-            ->and($entity->timing())->toBe('AFTER');
+        expect($entity->constraint())->toBeTrue();
+        expect($entity->events())->toBe(['INSERT', 'UPDATE']);
+        expect($entity->table())->toBe('accounts');
+        expect($entity->timing())->toBe('AFTER');
     });
 
     it('lets a flag attribute disable an inherited flag', function () {
-        expect((new PlainChildTrigger())->constraint())->toBeTrue()
-            ->and((new DisabledConstraintTrigger())->constraint())->toBeFalse();
+        expect((new PlainChildTrigger())->constraint())->toBeTrue();
+        expect((new DisabledConstraintTrigger())->constraint())->toBeFalse();
     });
 
     it('throws when a required trigger property is missing', function () {

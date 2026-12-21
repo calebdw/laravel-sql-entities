@@ -28,13 +28,13 @@ it('reports entities missing required configuration', function () {
         }
     }
 
-    expect($messages)->not->toHaveKey('Valid.php')
-        ->and($messages['Invalid.php'])->toEqualCanonicalizing([
-            'sqlEntities.missingReturns: Function entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingFunction must define a return type via the #[Returns] attribute or the $returns property.',
-            'sqlEntities.missingEvents: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingTrigger must define events via the #[Events] attribute or the $events property.',
-            'sqlEntities.missingTable: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingTrigger must define a table via the #[Table] attribute or the $table property.',
-            'sqlEntities.missingTiming: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingTrigger must define a timing via the #[Timing] attribute or the $timing property.',
-            'sqlEntities.missingEvents: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\PartialTrigger must define events via the #[Events] attribute or the $events property.',
-            'sqlEntities.missingTiming: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\PartialTrigger must define a timing via the #[Timing] attribute or the $timing property.',
-        ]);
+    expect($messages)->not->toHaveKey('Valid.php');
+    expect($messages['Invalid.php'])->toEqualCanonicalizing([
+        'sqlEntities.missingReturns: Function entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingFunction must define a return type via the #[Returns] attribute or the $returns property.',
+        'sqlEntities.missingEvents: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingTrigger must define events via the #[Events] attribute or the $events property.',
+        'sqlEntities.missingTable: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingTrigger must define a table via the #[Table] attribute or the $table property.',
+        'sqlEntities.missingTiming: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\MissingTrigger must define a timing via the #[Timing] attribute or the $timing property.',
+        'sqlEntities.missingEvents: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\PartialTrigger must define events via the #[Events] attribute or the $events property.',
+        'sqlEntities.missingTiming: Trigger entity CalebDW\SqlEntities\Tests\PHPStan\Fixtures\PartialTrigger must define a timing via the #[Timing] attribute or the $timing property.',
+    ]);
 });
